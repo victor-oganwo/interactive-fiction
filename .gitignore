@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Local database
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Environment variables
+.env
+
+# Logs
+*.log
+
+# Generated files
+generated/
+
+# IDE
+.idea/
+.vscode/
