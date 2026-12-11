@@ -76,7 +76,6 @@ router.post("/scenes/:id/choices", async (req, res, next) => {
     }
 });
 
-
 // PATCH /api/choices/:id
 router.patch("/choices/:id", async (req, res, next) => {
     try {
@@ -180,6 +179,31 @@ router.patch("/choices/:id", async (req, res, next) => {
 
         // 8. Return the updated choice
         return res.status(200).json(updatedChoice);
+
+    } catch (error) {
+        next(error);
+    }
+});
+
+// DELETE /api/choices/:id
+router.delete("/choices/:id", async (req, res, next) => {
+    try {
+        // 1. Validate choice ID
+        const choiceId = Number(req.params.id);
+
+        if (!isValidId(choiceId)) {
+            return res.status(400).json({
+                error: "Choice ID must be a positive integer"
+            });
+        }
+
+        // 2. Delete the choice
+        await prisma.choice.delete({
+            where: { id: choiceId }
+        });
+
+        // 3. Return 204 No Content
+        return res.status(204).end();
 
     } catch (error) {
         next(error);
