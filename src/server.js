@@ -2,6 +2,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import prisma from "./db.js";
+import choiceRouter from "./routes/choices.js";
 
 const app = express();
 const PORT = 3000;
@@ -30,6 +31,9 @@ app.get("/api/stories", async (req, res, next) => {
   }
 });
 
+// Choice API
+app.use("/api", choiceRouter);
+
 // Handle unknown routes
 app.use((req, res) => {
   res.status(404).json({
@@ -40,6 +44,18 @@ app.use((req, res) => {
 // Error-handling middleware
 app.use((err, req, res, next) => {
   console.error(err);
+
+  if (err.code === "P2002") {
+    return res.status(409).json({
+      error: "A record with the same unique fields already exists"
+    });
+  }
+
+  if (err.code === "P2025") {
+    return res.status(404).json({
+      error: "Record not found"
+    });
+  }
 
   res.status(err.status || 500).json({
     error: err.status === 400

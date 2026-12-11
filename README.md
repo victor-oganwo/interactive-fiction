@@ -37,3 +37,5 @@ To inspect the database:
 ```bash
 npx prisma studio
 ```
+
+![database](./assets/database.png)

@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+/node_modules/
 
 # Local database
 *.db
@@ -14,8 +15,9 @@ node_modules/
 *.log
 
 # Generated files
-generated/
+generated
 
 # IDE
 .idea/
 .vscode/
+
