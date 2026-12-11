@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Story {
+  id           Int           @id @default(autoincrement())
+  title        String
+  summary      String        @default("")
+  published    Boolean       @default(false)
+  publishedAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  startSceneId Int?
+  startScene   Scene?        @relation("StoryStartScene", fields: [startSceneId], references: [id], onDelete: SetNull)
+  scenes       Scene[]       @relation("StoryScenes")
+  plays        Playthrough[]
+}
+
+model Scene {
+  id              Int           @id @default(autoincrement())
+  storyId         Int
+  title           String
+  body            String        @default("")
+  isEnding        Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  story           Story         @relation("StoryScenes", fields: [storyId], references: [id], onDelete: Cascade)
+  startingFor     Story[]       @relation("StoryStartScene")
+  choices         Choice[]      @relation("ChoiceSource")
+  incomingChoices Choice[]      @relation("ChoiceTarget")
+  currentPlays    Playthrough[] @relation("PlayCurrentScene")
+
+  @@index([storyId])
+}
+
+model Choice {
+  id          Int    @id @default(autoincrement())
+  fromSceneId Int
+  toSceneId   Int
+  text        String
+  fromScene   Scene  @relation("ChoiceSource", fields: [fromSceneId], references: [id], onDelete: Cascade)
+  toScene     Scene  @relation("ChoiceTarget", fields: [toSceneId], references: [id], onDelete: Restrict)
+
+  @@index([fromSceneId])
+  @@index([toSceneId])
+}
+
+model Playthrough {
+  id             Int      @id @default(autoincrement())
+  storyId        Int
+  currentSceneId Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  story          Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  currentScene   Scene    @relation("PlayCurrentScene", fields: [currentSceneId], references: [id], onDelete: Restrict)
+
+  @@index([storyId])
+}

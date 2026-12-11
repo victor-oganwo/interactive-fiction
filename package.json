@@ -1,0 +1,27 @@
+{
+  "name": "interactive-fiction",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive fiction story editor and player (EPITA Web Programming 2)",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "setup": "prisma generate && prisma migrate deploy",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "seed": "node prisma/seed.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "7.10.0",
+    "@prisma/client": "7.10.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "prisma": "7.10.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
