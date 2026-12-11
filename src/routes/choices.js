@@ -76,4 +76,114 @@ router.post("/scenes/:id/choices", async (req, res, next) => {
     }
 });
 
+
+// PATCH /api/choices/:id
+router.patch("/choices/:id", async (req, res, next) => {
+    try {
+        // 1. Validate choice ID
+        const choiceId = Number(req.params.id);
+
+        if (!isValidId(choiceId)) {
+            return res.status(400).json({
+                error: "Choice ID must be a positive integer"
+            });
+        }
+
+        // 2. Validate request body
+        const body = req.body;
+
+        if (!body || typeof body !== "object"
+            || Array.isArray(body)) {
+            return res.status(400).json({
+                error: "Invalid request body"
+            });
+        }
+
+        const allowedFields = ["text", "toSceneId"];
+        const fields = Object.keys(body);
+
+        if (fields.length === 0) {
+            return res.status(400).json({
+                error: "No fields to update"
+            });
+        }
+
+        if (fields.some(field => !allowedFields.includes(field))) {
+            return res.status(400).json({
+                error: "Only text and toSceneId can be updated"
+            });
+        }
+
+        // 3. Validate provided fields
+        const data = {};
+
+        if (Object.hasOwn(body, "text")) {
+            if (typeof body.text !== "string"
+                || body.text.trim() === "") {
+                return res.status(400).json({
+                    error: "Choice text is required"
+                });
+            }
+
+            data.text = body.text.trim();
+        }
+
+        if (Object.hasOwn(body, "toSceneId")) {
+            if (!isValidId(body.toSceneId)) {
+                return res.status(400).json({
+                    error: "Destination scene ID must be a positive integer"
+                });
+            }
+
+            data.toSceneId = body.toSceneId;
+        }
+
+        // 4. Find the existing choice and its source scene
+        const choice = await prisma.choice.findUnique({
+            where: { id: choiceId },
+            include: {
+                fromScene: true
+            }
+        });
+
+        if (!choice) {
+            return res.status(404).json({
+                error: "Choice not found"
+            });
+        }
+
+        // 5. Determine the destination after the update
+        const targetId = data.toSceneId ?? choice.toSceneId;
+
+        const toScene = await prisma.scene.findUnique({
+            where: { id: targetId }
+        });
+
+        if (!toScene) {
+            return res.status(404).json({
+                error: "Destination scene not found"
+            });
+        }
+
+        // 6. Rule 1: choices must stay inside their story
+        if (choice.fromScene.storyId !== toScene.storyId) {
+            return res.status(400).json({
+                error: "Choice must stay inside the same story"
+            });
+        }
+
+        // 7. Update the choice
+        const updatedChoice = await prisma.choice.update({
+            where: { id: choiceId },
+            data: data
+        });
+
+        // 8. Return the updated choice
+        return res.status(200).json(updatedChoice);
+
+    } catch (error) {
+        next(error);
+    }
+});
+
 export default router;
