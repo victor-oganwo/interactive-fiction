@@ -45,6 +45,18 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error(err);
 
+  if (err.code === "P2002") {
+    return res.status(409).json({
+      error: "A record with the same unique fields already exists"
+    });
+  }
+
+  if (err.code === "P2025") {
+    return res.status(404).json({
+      error: "Record not found"
+    });
+  }
+
   res.status(err.status || 500).json({
     error: err.status === 400
         ? "Invalid request"

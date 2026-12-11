@@ -45,6 +45,8 @@ model Choice {
 
   toSceneId Int
   toScene   Scene @relation("ChoiceTo", fields: [toSceneId], references: [id], onDelete: Cascade)
+
+  @@unique([fromSceneId, toSceneId, text])
 }
 
 model Playthrough {
