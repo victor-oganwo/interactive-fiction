@@ -2,6 +2,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import prisma from "./db.js";
+import choiceRouter from "./routes/choices.js";
 
 const app = express();
 const PORT = 3000;
@@ -29,6 +30,9 @@ app.get("/api/stories", async (req, res, next) => {
     next(error);
   }
 });
+
+// Choice API
+app.use("/api", choiceRouter);
 
 // Handle unknown routes
 app.use((req, res) => {
